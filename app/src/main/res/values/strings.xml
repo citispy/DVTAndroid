@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">DVT Android Assessment</string>
+    <string name="location_rationale_message">We need your location permissions to display the weather for your current location</string>
+    <string name="location_settings_message">Go to settings to grant location permissions</string>
+    <string name="grant_permissions">Grant Permissions</string>
+    <string name="permissions_message">Location Permissions are required to continue</string>
+    <string name="settings">Settings</string>
 </resources>

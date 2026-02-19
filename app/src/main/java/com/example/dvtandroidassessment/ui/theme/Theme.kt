@@ -11,15 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Sunny,
+    secondary = Cloudy,
+    tertiary = Rainy
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = Sunny,
+    secondary = Cloudy,
+    tertiary = Rainy
 )
 
 @Composable
@@ -43,13 +43,15 @@ fun DVTAndroidAssessmentTheme(
  * Themed preview helper component.
  *
  * Uses [DVTAndroidAssessmentTheme] to provide a background color that is aware of dark mode changes.
+ *
+ * Dark theme is disabled because the app doesn't support it.
  */
 @Composable
 fun PreviewTheme(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    DVTAndroidAssessmentTheme(darkTheme = isSystemInDarkTheme()) {
+    DVTAndroidAssessmentTheme(darkTheme = false) {
         Surface(
             modifier = modifier,
             color = MaterialTheme.colorScheme.background
