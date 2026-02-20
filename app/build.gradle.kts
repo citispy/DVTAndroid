@@ -23,7 +23,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"https://api.openweathermap.org/data/2.5/\"")
-        buildConfigField("String", "API_KEY", openWeatherApiKey)
+        buildConfigField("String", "API_KEY", "\"$openWeatherApiKey\"")
     }
 
     buildTypes {
