@@ -176,7 +176,7 @@ private fun PermissionsMessage(
     }
 }
 
-fun isLocationPermissionGranted(context: Context): Boolean {
+private fun isLocationPermissionGranted(context: Context): Boolean {
     return ContextCompat.checkSelfPermission(
         context,
         Manifest.permission.ACCESS_COARSE_LOCATION
