@@ -9,16 +9,15 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.dvtandroidassessment.R
 import com.example.dvtandroidassessment.core.presentation.components.PrimaryAlertDialog
 import com.example.dvtandroidassessment.core.presentation.components.PrimaryButton
+import com.example.dvtandroidassessment.core.presentation.components.PulsatingIcon
 import com.example.dvtandroidassessment.ui.theme.PreviewTheme
 import com.example.dvtandroidassessment.ui.theme.ThemePreviews
 
@@ -156,22 +156,28 @@ private fun PermissionsMessage(
 ) {
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(32.dp)
     ) {
         Text(
             modifier = Modifier
                 .padding(horizontal = 32.dp),
-            text = stringResource(R.string.permissions_message),
+            text = "Location",
             style = MaterialTheme.typography.displaySmall,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(8.dp))
-        Icon(
+        Text(
+            modifier = Modifier
+                .padding(horizontal = 32.dp),
+            text = "Please grant location permissions to continue",
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center
+        )
+        PulsatingIcon(
             modifier = Modifier
                 .width(100.dp)
                 .height(100.dp),
-            painter = painterResource(R.drawable.ic_share_location),
-            contentDescription = null
+            icon = painterResource(R.drawable.ic_share_location),
         )
     }
 }
