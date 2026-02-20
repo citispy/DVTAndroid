@@ -2,6 +2,7 @@ package com.example.dvtandroidassessment.core.data.remote.dto
 
 import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.Temperature
+import com.example.dvtandroidassessment.core.domain.model.Weather
 import com.google.gson.annotations.SerializedName
 
 data class CurrentWeatherDto(
@@ -12,5 +13,5 @@ data class CurrentWeatherDto(
 
 fun CurrentWeatherDto.toModel() = CurrentWeather(
     temperature = temperature?.toModel() ?: Temperature(),
-    weather = weather?.map { it.toModel() } ?: emptyList()
+    weather = weather?.firstOrNull()?.toModel() ?: Weather()
 )

@@ -1,0 +1,362 @@
+package com.example.dvtandroidassessment.core.presentation.forecast
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.dvtandroidassessment.R
+import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
+import com.example.dvtandroidassessment.core.domain.model.Temperature
+import com.example.dvtandroidassessment.core.domain.model.Weather
+import com.example.dvtandroidassessment.core.domain.model.WeatherType
+import com.example.dvtandroidassessment.ui.theme.PreviewTheme
+
+@Composable
+fun ForecastScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ForecastViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle(ForecastUiState())
+
+    ForecastScreen(
+        modifier = modifier,
+        state = state,
+        onEvent = {
+            viewModel.onEvent(it)
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ForecastScreen(
+    modifier: Modifier = Modifier,
+    state: ForecastUiState,
+    onEvent: (ForecastEvent) -> Unit
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {},
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        }
+    ) { padding ->
+        Column(modifier = modifier) {
+            with(state.currentWeather.temperature) {
+
+                CurrentForecastHeader(
+                    modifier = Modifier.padding(padding),
+                    temp = current,
+                    type = state.currentWeather.weather.type
+                )
+                CurrentForecastItems(
+                    modifier = Modifier,
+                    temp = Temperature(current, max, min),
+                    type = state.currentWeather.weather.type
+                )
+            }
+            val background = rememberWeatherTypeColor(state.currentWeather.weather.type)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(background)
+            ) {
+                WeeklyForecastItem(
+                    day = "Tuesday",
+                    icon = painterResource(R.drawable.clear),
+                    temp = "20"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrentForecastItems(
+    modifier: Modifier = Modifier,
+    temp: Temperature,
+    type: WeatherType
+) {
+    val background = rememberWeatherTypeColor(type)
+    Row(
+        modifier = modifier
+            .offset(y = (-1).dp)
+            .fillMaxWidth()
+            .background(background),
+        horizontalArrangement = Arrangement.SpaceBetween
+
+    ) {
+        CurrentForecastItem(
+            modifier = Modifier.padding(
+                horizontal = 16.dp, vertical = 8.dp
+            ),
+            temp = temp.min,
+            type = "min"
+        )
+
+        CurrentForecastItem(
+            modifier = Modifier.padding(
+                horizontal = 16.dp, vertical = 8.dp
+            ),
+            temp = temp.current,
+            type = "Current"
+        )
+
+        CurrentForecastItem(
+            modifier = Modifier.padding(
+                horizontal = 16.dp, vertical = 8.dp
+            ),
+            temp = temp.max,
+            type = "max"
+        )
+    }
+}
+
+@Composable
+private fun CurrentForecastHeader(
+    modifier: Modifier = Modifier,
+    temp: String,
+    type: WeatherType
+) {
+    Box {
+        val image = rememberWeatherTypeImage(type)
+        Image(
+            modifier = Modifier.fillMaxWidth(),
+            painter = image,
+            contentDescription = null,
+            contentScale = ContentScale.FillWidth
+        )
+        Column(
+            modifier = modifier
+                .align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "$temp\u00B0",
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            val text = rememberWeatherTypeText(type)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeeklyForecastItem(
+    modifier: Modifier = Modifier,
+    day: String,
+    icon: Painter,
+    temp: String
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = day,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val infiniteTransition = rememberInfiniteTransition(label = "rotation")
+        val rotation by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 5000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            )
+        )
+        Icon(
+            modifier = Modifier
+                .padding(end = 32.dp)
+                .graphicsLayer {
+                    rotationZ = rotation
+                }
+                .size(32.dp),
+            painter = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "$temp\u00B0",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun CurrentForecastItem(
+    modifier: Modifier = Modifier,
+    temp: String,
+    type: String
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "$temp\u00B0",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = type,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun rememberWeatherTypeText(weatherType: WeatherType): String {
+    val type by remember(weatherType) {
+        mutableStateOf(weatherType)
+    }
+    return when (type) {
+        WeatherType.CLEAR -> stringResource(R.string.sunny)
+        WeatherType.CLOUDS -> stringResource(R.string.cloudy)
+        WeatherType.RAIN -> stringResource(R.string.rainy)
+        else -> stringResource(R.string.unknown)
+    }
+}
+
+@Composable
+private fun rememberWeatherTypeImage(weatherType: WeatherType): Painter {
+    val type by remember(weatherType) {
+        mutableStateOf(weatherType)
+    }
+    return when (type) {
+        WeatherType.CLEAR -> painterResource(R.drawable.forest_sunny)
+        WeatherType.CLOUDS -> painterResource(R.drawable.forest_cloudy)
+        WeatherType.RAIN -> painterResource(R.drawable.forest_rainy)
+        WeatherType.UNKNOWN -> painterResource(R.drawable.forest_sunny)
+    }
+}
+
+@Composable
+private fun rememberWeatherTypeColor(weatherType: WeatherType): Color {
+    val type by remember(weatherType) {
+        mutableStateOf(weatherType)
+    }
+    return when (type) {
+        WeatherType.CLEAR -> MaterialTheme.colorScheme.primary
+        WeatherType.CLOUDS -> MaterialTheme.colorScheme.secondary
+        WeatherType.RAIN -> MaterialTheme.colorScheme.tertiary
+        WeatherType.UNKNOWN -> MaterialTheme.colorScheme.primary
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+fun ForecastScreenSunnyPreview() {
+    PreviewTheme {
+        val state = ForecastUiState(
+            currentWeather = CurrentWeather(
+                temperature = Temperature(
+                    current = "20",
+                    max = "30",
+                    min = "10"
+                ),
+                weather = Weather(type = WeatherType.CLEAR)
+            )
+        )
+
+        ForecastScreen(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            onEvent = {}
+        )
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+fun ForecastScreenCloudyPreview() {
+    PreviewTheme {
+        val state = ForecastUiState(
+            currentWeather = CurrentWeather(
+                temperature = Temperature(
+                    current = "20",
+                    max = "30",
+                    min = "10"
+                ),
+                weather = Weather(type = WeatherType.CLOUDS)
+            )
+        )
+
+        ForecastScreen(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            onEvent = {}
+        )
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+fun ForecastScreenRainyPreview() {
+    PreviewTheme {
+        val state = ForecastUiState(
+            currentWeather = CurrentWeather(
+                temperature = Temperature(
+                    current = "20",
+                    max = "30",
+                    min = "10"
+                ),
+                weather = Weather(type = WeatherType.RAIN)
+            )
+        )
+
+        ForecastScreen(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            onEvent = {}
+        )
+    }
+}

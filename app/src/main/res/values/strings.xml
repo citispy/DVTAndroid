@@ -5,4 +5,8 @@
     <string name="grant_permissions">Grant Permissions</string>
     <string name="permissions_message">Location Permissions are required to continue</string>
     <string name="settings">Settings</string>
+    <string name="sunny">SUNNY</string>
+    <string name="cloudy">CLOUDY</string>
+    <string name="rainy">RAINY</string>
+    <string name="unknown">UNKNOWN</string>
 </resources>
