@@ -4,6 +4,8 @@ import com.example.dvtandroidassessment.core.data.RemoteDataSource
 import com.example.dvtandroidassessment.core.data.RemoteDataSourceImpl
 import com.example.dvtandroidassessment.core.data.repository.WeatherRepositoryImpl
 import com.example.dvtandroidassessment.core.domain.repository.WeatherRepository
+import com.example.dvtandroidassessment.location.LocationService
+import com.example.dvtandroidassessment.location.LocationServiceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -24,5 +26,11 @@ abstract class AppModule {
     abstract fun bindWeatherRepository(
         weatherRepositoryImpl: WeatherRepositoryImpl
     ): WeatherRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocationService(
+        locationServiceImpl: LocationServiceImpl
+    ): LocationService
 
 }

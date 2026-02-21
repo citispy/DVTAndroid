@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.okhttp)
     implementation(libs.logging.interceptor)
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
     ksp(libs.hilt.android.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
