@@ -1,7 +1,6 @@
 package com.example.dvtandroidassessment.ui.theme
 
 import android.content.res.Configuration
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -27,7 +26,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun DVTAndroidAssessmentTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

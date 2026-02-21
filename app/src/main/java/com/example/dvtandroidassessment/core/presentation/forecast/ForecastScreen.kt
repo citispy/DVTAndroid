@@ -105,6 +105,40 @@ private fun ForecastScreen(
 }
 
 @Composable
+private fun CurrentForecastHeader(
+    modifier: Modifier = Modifier,
+    temp: String,
+    type: WeatherType
+) {
+    Box {
+        val image = rememberWeatherTypeImage(type)
+        Image(
+            modifier = Modifier.fillMaxWidth(),
+            painter = image,
+            contentDescription = null,
+            contentScale = ContentScale.FillWidth
+        )
+        Column(
+            modifier = modifier
+                .align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "$temp\u00B0",
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            val text = rememberWeatherTypeText(type)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
 private fun CurrentForecastItems(
     modifier: Modifier = Modifier,
     temp: Temperature,
@@ -146,36 +180,23 @@ private fun CurrentForecastItems(
 }
 
 @Composable
-private fun CurrentForecastHeader(
+private fun CurrentForecastItem(
     modifier: Modifier = Modifier,
     temp: String,
-    type: WeatherType
+    type: String
 ) {
-    Box {
-        val image = rememberWeatherTypeImage(type)
-        Image(
-            modifier = Modifier.fillMaxWidth(),
-            painter = image,
-            contentDescription = null,
-            contentScale = ContentScale.FillWidth
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "$temp\u00B0",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(
-            modifier = modifier
-                .align(Alignment.TopCenter),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "$temp\u00B0",
-                style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            val text = rememberWeatherTypeText(type)
-            Text(
-                text = text,
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = type,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -207,27 +228,6 @@ private fun WeeklyForecastItem(
         Text(
             text = "$temp\u00B0",
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun CurrentForecastItem(
-    modifier: Modifier = Modifier,
-    temp: String,
-    type: String
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "$temp\u00B0",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = type,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
