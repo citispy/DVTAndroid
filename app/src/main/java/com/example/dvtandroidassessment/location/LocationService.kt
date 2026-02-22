@@ -3,7 +3,7 @@ package com.example.dvtandroidassessment.location
 import android.annotation.SuppressLint
 import android.content.Context
 import com.example.dvtandroidassessment.core.domain.model.UserLocation
-import com.example.dvtandroidassessment.utils.rountTo2Decimal
+import com.example.dvtandroidassessment.utils.roundTo2Decimal
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -30,8 +30,8 @@ class LocationServiceImpl @Inject constructor(
             ).await()
 
             UserLocation(
-                latitude = result.latitude.rountTo2Decimal(),
-                longitude = result.longitude.rountTo2Decimal()
+                latitude = result.latitude.roundTo2Decimal(),
+                longitude = result.longitude.roundTo2Decimal()
             )
         } catch (e: Exception) {
             // TODO: Handle exceptions (e.g., location settings are turned off globally)

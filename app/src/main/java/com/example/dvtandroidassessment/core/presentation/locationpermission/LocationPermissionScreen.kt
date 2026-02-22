@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -169,7 +170,7 @@ private fun PermissionsMessage(
         Text(
             modifier = Modifier
                 .padding(horizontal = 32.dp),
-            text = "Please grant location permissions to continue",
+            text = stringResource(R.string.please_grant_location_permissions_to_continue),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
@@ -178,6 +179,7 @@ private fun PermissionsMessage(
                 .width(100.dp)
                 .height(100.dp),
             icon = painterResource(R.drawable.ic_share_location),
+            tint = Color.Unspecified
         )
     }
 }

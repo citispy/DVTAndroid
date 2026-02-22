@@ -1,5 +1,14 @@
 package com.example.dvtandroidassessment.core.presentation.forecast
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,6 +38,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,6 +48,7 @@ import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.Temperature
 import com.example.dvtandroidassessment.core.domain.model.Weather
 import com.example.dvtandroidassessment.core.domain.model.WeatherType
+import com.example.dvtandroidassessment.core.presentation.components.PulsatingIcon
 import com.example.dvtandroidassessment.core.presentation.components.RotatingIcon
 import com.example.dvtandroidassessment.ui.theme.PreviewTheme
 
@@ -47,13 +59,37 @@ fun ForecastScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle(ForecastUiState())
 
-    ForecastScreen(
-        modifier = modifier,
-        state = state,
-        onEvent = {
-            viewModel.onEvent(it)
+    AnimatedContent(
+        targetState = !state.isLoading,
+        transitionSpec = {
+            if (targetState) {
+                (fadeIn(tween(400)) + scaleIn(
+                    initialScale = 0f,
+                    animationSpec = tween(400)
+                )).togetherWith(fadeOut(tween(200)))
+                    .using(
+                        SizeTransform(clip = false) { _, _ ->
+                            tween(400, easing = FastOutSlowInEasing)
+                        }
+                    )
+            } else {
+                fadeIn(tween(300)) togetherWith
+                        (fadeOut(tween(300)) + scaleOut(targetScale = 0.5f))
+            }
         }
-    )
+    ) { targetState ->
+        if (!targetState) {
+            LoadingScreen(Modifier.fillMaxSize())
+        } else {
+            ForecastScreen(
+                modifier = modifier,
+                state = state,
+                onEvent = {
+                    viewModel.onEvent(it)
+                }
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,16 +125,19 @@ private fun ForecastScreen(
                 )
             }
             val background = rememberWeatherTypeColor(state.currentWeather.weather.type)
+            // Could use a LazyColumn here but it's a small list so no real benefit
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(background)
             ) {
-                WeeklyForecastItem(
-                    day = "Tuesday",
-                    icon = painterResource(R.drawable.clear),
-                    temp = "20"
-                )
+                state.weeklyForecast.forEach {
+                    WeeklyForecastItem(
+                        day = it.day,
+                        weatherType = it.weather.type,
+                        temp = it.maxTemp
+                    )
+                }
             }
         }
     }
@@ -204,8 +243,8 @@ private fun CurrentForecastItem(
 private fun WeeklyForecastItem(
     modifier: Modifier = Modifier,
     day: String,
-    icon: Painter,
-    temp: String
+    temp: String,
+    weatherType: WeatherType
 ) {
     Row(
         modifier = modifier
@@ -215,19 +254,62 @@ private fun WeeklyForecastItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
+            modifier = Modifier.weight(1f),
             text = day,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Start
         )
 
-        RotatingIcon(
-            modifier = Modifier
-                .padding(end = 32.dp)
-                .size(32.dp),
-            icon = icon
+        AnimatedIcon(
+            modifier = Modifier.size(32.dp),
+            weatherType = weatherType
         )
+
         Text(
+            modifier = Modifier.weight(1f),
             text = "$temp\u00B0",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End
+        )
+    }
+}
+
+@Composable
+private fun AnimatedIcon(
+    modifier: Modifier = Modifier,
+    weatherType: WeatherType
+) {
+    when (weatherType) {
+        WeatherType.CLEAR, WeatherType.UNKNOWN -> {
+            RotatingIcon(
+                modifier = modifier,
+                icon = painterResource(R.drawable.clear)
+            )
+        }
+
+        WeatherType.CLOUDS -> {
+            PulsatingIcon(
+                modifier = modifier,
+                icon = painterResource(R.drawable.partlysunny)
+            )
+        }
+
+        WeatherType.RAIN -> {
+            PulsatingIcon(
+                modifier = modifier,
+                icon = painterResource(R.drawable.rain)
+            )
+        }
+    }
+}
+
+@Composable
+fun LoadingScreen(
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        CircularProgressIndicator(
+            modifier = Modifier.align(Alignment.Center)
         )
     }
 }

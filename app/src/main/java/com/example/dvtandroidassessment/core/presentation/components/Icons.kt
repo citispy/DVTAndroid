@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 
@@ -21,7 +22,8 @@ fun RotatingIcon(
     initialValue: Float = 0f,
     targetValue: Float = 360f,
     durationMillis: Int = 5000,
-    icon: Painter
+    icon: Painter,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "rotation")
     val rotation by infiniteTransition.animateFloat(
@@ -39,7 +41,7 @@ fun RotatingIcon(
             },
         painter = icon,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
+        tint = tint
     )
 }
 
@@ -49,7 +51,8 @@ fun PulsatingIcon(
     initialValue: Float = 0.8f,
     targetValue: Float = 1f,
     durationMillis: Int = 1000,
-    icon: Painter
+    icon: Painter,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "scale")
     val scale by infiniteTransition.animateFloat(
@@ -67,6 +70,7 @@ fun PulsatingIcon(
                 scaleY = scale
             },
         painter = icon,
-        contentDescription = null
+        contentDescription = null,
+        tint = tint
     )
 }
