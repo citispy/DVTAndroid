@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -110,26 +110,28 @@ private fun ForecastScreen(
             )
         }
     ) { padding ->
-        Column(modifier = modifier) {
-            with(state.currentWeather.temperature) {
+        val background = rememberWeatherTypeColor(state.currentWeather.weather.type)
+        Column(modifier = modifier.background(background)) {
+            val temp = state.currentWeather.temperature
 
-                CurrentForecastHeader(
-                    modifier = Modifier.padding(padding),
-                    temp = current,
-                    type = state.currentWeather.weather.type
-                )
-                CurrentForecastItems(
-                    modifier = Modifier,
-                    temp = Temperature(current, max, min),
-                    type = state.currentWeather.weather.type
-                )
-            }
-            val background = rememberWeatherTypeColor(state.currentWeather.weather.type)
+            CurrentForecastHeader(
+                modifier = Modifier.padding(padding),
+                temp = temp.current,
+                type = state.currentWeather.weather.type
+            )
+            CurrentForecastItems(
+                modifier = Modifier,
+                temp = temp,
+            )
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             // Could use a LazyColumn here but it's a small list so no real benefit
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(background)
             ) {
                 state.weeklyForecast.forEach {
                     WeeklyForecastItem(
@@ -181,14 +183,10 @@ private fun CurrentForecastHeader(
 private fun CurrentForecastItems(
     modifier: Modifier = Modifier,
     temp: Temperature,
-    type: WeatherType
 ) {
-    val background = rememberWeatherTypeColor(type)
     Row(
         modifier = modifier
-            .offset(y = (-1).dp)
-            .fillMaxWidth()
-            .background(background),
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
 
     ) {
@@ -197,7 +195,7 @@ private fun CurrentForecastItems(
                 horizontal = 16.dp, vertical = 8.dp
             ),
             temp = temp.min,
-            type = "min"
+            type = stringResource(R.string.min)
         )
 
         CurrentForecastItem(
@@ -205,7 +203,7 @@ private fun CurrentForecastItems(
                 horizontal = 16.dp, vertical = 8.dp
             ),
             temp = temp.current,
-            type = "Current"
+            type = stringResource(R.string.current)
         )
 
         CurrentForecastItem(
@@ -213,7 +211,7 @@ private fun CurrentForecastItems(
                 horizontal = 16.dp, vertical = 8.dp
             ),
             temp = temp.max,
-            type = "max"
+            type = stringResource(R.string.max)
         )
     }
 }
