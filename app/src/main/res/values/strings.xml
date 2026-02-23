@@ -13,4 +13,7 @@
     <string name="current">Current</string>
     <string name="min">min</string>
     <string name="max">max</string>
+    <string name="getting_forecast_for_location">Getting forecast for location</string>
+    <string name="error_retrieving_forecast">Error retrieving forecast</string>
+    <string name="retry">Retry</string>
 </resources>

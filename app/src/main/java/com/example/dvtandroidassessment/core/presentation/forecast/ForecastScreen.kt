@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.Temperature
 import com.example.dvtandroidassessment.core.domain.model.Weather
 import com.example.dvtandroidassessment.core.domain.model.WeatherType
+import com.example.dvtandroidassessment.core.presentation.components.PrimaryButton
 import com.example.dvtandroidassessment.core.presentation.components.PulsatingIcon
 import com.example.dvtandroidassessment.core.presentation.components.RotatingIcon
 import com.example.dvtandroidassessment.ui.theme.PreviewTheme
@@ -81,13 +81,22 @@ fun ForecastScreen(
         if (!targetState) {
             LoadingScreen(Modifier.fillMaxSize())
         } else {
-            ForecastScreen(
-                modifier = modifier,
-                state = state,
-                onEvent = {
-                    viewModel.onEvent(it)
-                }
-            )
+            if (state.isError) {
+                ErrorScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    onEvent = {
+                        viewModel.onEvent(it)
+                    }
+                )
+            } else {
+                ForecastScreen(
+                    modifier = modifier,
+                    state = state,
+                    onEvent = {
+                        viewModel.onEvent(it)
+                    }
+                )
+            }
         }
     }
 }
@@ -306,9 +315,50 @@ fun LoadingScreen(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
-        CircularProgressIndicator(
-            modifier = Modifier.align(Alignment.Center)
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            RotatingIcon(
+                modifier = Modifier.size(160.dp),
+                icon = painterResource(R.drawable.ic_sunny),
+                tint = MaterialTheme.colorScheme.secondary,
+                durationMillis = 2000
+            )
+            Text(
+                text = stringResource(R.string.getting_forecast_for_location)
+            )
+        }
+    }
+}
+
+@Composable
+fun ErrorScreen(
+    modifier: Modifier = Modifier,
+    onEvent: (ForecastEvent) -> Unit
+) {
+    Box(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.error_retrieving_forecast),
+                color = MaterialTheme.colorScheme.error
+            )
+            PrimaryButton(
+                text = stringResource(R.string.retry),
+                onClick = {
+                    onEvent(ForecastEvent.RetryClicked)
+                }
+            )
+        }
     }
 }
 
@@ -416,6 +466,27 @@ fun ForecastScreenRainyPreview() {
             modifier = Modifier.fillMaxSize(),
             state = state,
             onEvent = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ErrorScreenPreview() {
+    PreviewTheme {
+        ErrorScreen(
+            Modifier.fillMaxSize(),
+            onEvent = {  }
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun LoadingScreenPreview() {
+    PreviewTheme {
+        LoadingScreen(
+            Modifier.fillMaxSize()
         )
     }
 }

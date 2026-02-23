@@ -1,5 +1,5 @@
 package com.example.dvtandroidassessment.core.presentation.forecast
 
 sealed class ForecastEvent {
-    data object Event : ForecastEvent()
+    data object RetryClicked : ForecastEvent()
 }
