@@ -19,3 +19,21 @@ fun WeeklyForecastItemDto.toModel() = WeeklyForecastItem(
     maxTemp = temperature?.max?.toInt().toString(),
     weather = weather?.firstOrNull()?.toModel() ?: Weather()
 )
+
+/**
+ * Converts a list of [WeeklyForecastItemDto] to a list of [WeeklyForecastItem]
+ *
+ * Filters the list of [WeeklyForecastItemDto] and removes duplicate days by only inserting the
+ * highest temperature for a specific day
+ * Also removes the first item in the list as it is the current day's forecast
+ */
+fun List<WeeklyForecastItemDto>?.toForecastList(): List<WeeklyForecastItem> {
+    return this?.map {
+        it.toModel()
+    }
+        ?.groupBy { it.day }
+        ?.mapNotNull { (_, readings) -> readings.maxByOrNull { it.maxTemp } }
+        ?.sortedBy { it.timestamp }
+        ?.subList(1, 6)
+        ?: emptyList()
+}
