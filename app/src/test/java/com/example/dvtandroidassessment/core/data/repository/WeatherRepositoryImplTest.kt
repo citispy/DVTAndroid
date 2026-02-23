@@ -29,7 +29,7 @@ class WeatherRepositoryImplTest {
     fun `get current weather returns success result`() = runTest {
         val currentWeather = CurrentWeatherDto(
             temperature = TemperatureDto(
-                temp = 19.0,
+                current = 19.0,
                 max = 25.0,
                 min = 18.0
             ),

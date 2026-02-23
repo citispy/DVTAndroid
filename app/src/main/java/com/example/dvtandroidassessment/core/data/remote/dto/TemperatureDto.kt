@@ -4,7 +4,8 @@ import com.example.dvtandroidassessment.core.domain.model.Temperature
 import com.google.gson.annotations.SerializedName
 
 data class TemperatureDto(
-    val temp: Double? = null,
+    @SerializedName("temp")
+    val current: Double? = null,
     @SerializedName("temp_max")
     val max: Double? = null,
     @SerializedName("temp_min")
@@ -12,7 +13,7 @@ data class TemperatureDto(
 )
 
 fun TemperatureDto.toModel() = Temperature(
-    temp = temp?.toInt() ?: 0,
-    max = max?.toInt() ?: 0,
-    min = min?.toInt() ?: 0
+    current = current?.toInt()?.toString().orEmpty(),
+    max = max?.toInt()?.toString().orEmpty(),
+    min = min?.toInt()?.toString().orEmpty()
 )
