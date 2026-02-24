@@ -57,7 +57,10 @@ fun RootNavigation(
                         PlacePickerScreen(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .safeContentPadding()
+                                .safeContentPadding(),
+                            onPlaceSaved = {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
                         )
                     }
                 }

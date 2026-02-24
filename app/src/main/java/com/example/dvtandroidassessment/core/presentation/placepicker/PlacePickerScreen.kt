@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,9 +31,16 @@ import com.example.dvtandroidassessment.ui.theme.ThemePreviews
 @Composable
 fun PlacePickerScreen(
     modifier: Modifier = Modifier,
-    viewModel: PlacePickerViewModel = hiltViewModel()
+    viewModel: PlacePickerViewModel = hiltViewModel(),
+    onPlaceSaved: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(key1 = state.isPlaceSaved) {
+        if (state.isPlaceSaved) {
+            onPlaceSaved()
+        }
+    }
 
     PlacePickerScreen(
         modifier = modifier,

@@ -8,17 +8,20 @@ import kotlinx.coroutines.flow.update
 @Stable
 data class PlacePickerUiState(
     val places: List<AppPlace> = emptyList(),
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val isPlaceSaved: Boolean = false
 )
 
 fun MutableStateFlow<PlacePickerUiState>.updateState(
     places: List<AppPlace> = value.places,
-    searchQuery: String = value.searchQuery
+    searchQuery: String = value.searchQuery,
+    isPlaceSaved: Boolean = value.isPlaceSaved
 ) {
     update {
         it.copy(
             places = places,
-            searchQuery = searchQuery
+            searchQuery = searchQuery,
+            isPlaceSaved = isPlaceSaved
         )
     }
 }
