@@ -39,7 +39,7 @@ class ForecastViewModel @Inject constructor(
 
     fun onEvent(event: ForecastEvent) {
         when (event) {
-            ForecastEvent.RetryClicked -> getForecastForLocation()
+            ForecastEvent.RetryClicked -> getForecastForLocation(_state.value.selectedPlace)
             is ForecastEvent.DeletePlace -> deletePlace(event)
             is ForecastEvent.PlaceClicked -> onPlaceClicked(event)
             is ForecastEvent.CurrentLocationClicked -> {

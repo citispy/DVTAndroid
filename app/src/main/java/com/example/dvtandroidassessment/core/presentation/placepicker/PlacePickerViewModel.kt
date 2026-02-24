@@ -22,25 +22,19 @@ class PlacePickerViewModel @Inject constructor(
 
     fun onEvent(event: PlacePickerEvent) {
         when (event) {
-            is PlacePickerEvent.SearchPlace -> {
-                onSearchPlace(event.query)
-            }
+            is PlacePickerEvent.SearchPlace -> onSearchPlace(event.query)
 
-            is PlacePickerEvent.SavePlace -> {
-                onSave(state.value.places.first())
-            }
+            is PlacePickerEvent.SavePlace -> onSave(state.value.places.first())
 
-            is PlacePickerEvent.PlaceClicked -> {
-                _state.updateState(
-                    places = listOf(event.place)
-                )
-            }
+            is PlacePickerEvent.PlaceClicked -> _state.updateState(
+                places = listOf(event.place)
+            )
         }
     }
 
     private var searchJob: Job? = null
 
-    fun onSearchPlace(query: String) {
+    private fun onSearchPlace(query: String) {
         _state.updateState(searchQuery = query)
 
         searchJob?.cancel()
@@ -59,11 +53,12 @@ class PlacePickerViewModel @Inject constructor(
         }
     }
 
-    fun onSave(place: AppPlace) {
+    private fun onSave(place: AppPlace) {
         viewModelScope.launch {
             repository.apply {
-                val placeDetails = getPlaceDetails(place)
-                savePlace(placeDetails)
+                getPlaceDetails(place).also {
+                    savePlace(it)
+                }
             }
             _state.updateState(isPlaceSaved = true)
         }
