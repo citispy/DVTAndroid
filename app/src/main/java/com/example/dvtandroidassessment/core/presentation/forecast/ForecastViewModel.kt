@@ -2,14 +2,17 @@ package com.example.dvtandroidassessment.core.presentation.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.dvtandroidassessment.core.domain.onError
 import com.example.dvtandroidassessment.core.domain.onSuccess
 import com.example.dvtandroidassessment.core.domain.usecase.GetForecastForLocationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,24 +28,45 @@ class ForecastViewModel @Inject constructor(
         getForecastForLocation()
     }
 
+    private var getForecastForLocationJob: Job? = null
+    fun onEvent(event: ForecastEvent) {
+        when (event) {
+            ForecastEvent.RetryClicked -> {
+                getForecastForLocationJob?.cancel()
+                getForecastForLocationJob = viewModelScope.launch {
+                    getForecastForLocation()
+                }
+            }
+        }
+    }
+
     private suspend fun getForecastForLocation() = coroutineScope {
         _state.updateState(isLoading = true)
 
         getForecastForLocationUseCase().apply {
-            currentWeather.onSuccess {
-                _state.updateState(currentWeather = it)
-            }
-            weeklyForecast.onSuccess {
-                _state.updateState(weeklyForecast = it)
-            }
+            currentWeather
+                .onSuccess {
+                    _state.updateState(
+                        isError = false,
+                        currentWeather = it
+                    )
+                }
+                .onError {
+                    _state.updateState(isError = true)
+                }
+
+            weeklyForecast
+                .onSuccess {
+                    _state.updateState(
+                        isError = false,
+                        weeklyForecast = it
+                    )
+                }
+                .onError {
+                    _state.updateState(isError = true)
+                }
         }
 
         _state.updateState(isLoading = false)
-    }
-
-    fun onEvent(event: ForecastEvent) {
-        when (event) {
-            else -> {}
-        }
     }
 }

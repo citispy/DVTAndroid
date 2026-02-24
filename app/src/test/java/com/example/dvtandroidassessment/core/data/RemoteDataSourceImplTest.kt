@@ -1,11 +1,13 @@
 package com.example.dvtandroidassessment.core.data
 
+import com.example.dvtandroidassessment.LATITUDE
+import com.example.dvtandroidassessment.LONGITUDE
 import com.example.dvtandroidassessment.core.data.remote.OpenWeatherApi
 import com.example.dvtandroidassessment.core.data.remote.dto.CurrentWeatherDto
-import com.example.dvtandroidassessment.core.data.remote.dto.TemperatureDto
-import com.example.dvtandroidassessment.core.data.remote.dto.WeatherDto
 import com.example.dvtandroidassessment.core.domain.DataError
 import com.example.dvtandroidassessment.core.domain.Result
+import com.example.dvtandroidassessment.currentWeather
+import com.example.dvtandroidassessment.weeklyForecast
 import io.mockk.coEvery
 import io.mockk.mockk
 import junit.framework.TestCase.assertEquals
@@ -32,23 +34,22 @@ class RemoteDataSourceImplTest {
 
     @Test
     fun `get current weather returns success result`() = runTest {
-        val currentWeather = CurrentWeatherDto(
-            temperature = TemperatureDto(
-                current = 19.0,
-                max = 25.0,
-                min = 18.0
-            ),
-            weather = listOf(
-                WeatherDto(weatherType = "Clouds")
-            )
+        coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } returns Response.success(
+            currentWeather
         )
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } returns Response.success(currentWeather)
 
         val expected = Result.Success(currentWeather)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `get weekly forecast returns success result`() = runTest {
+        coEvery { api.getWeeklyForecast(LATITUDE, LONGITUDE) } returns Response.success(
+            weeklyForecast
+        )
+        val expected = Result.Success(weeklyForecast)
+        val actual = dataSource.getWeeklyForecast(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
@@ -56,88 +57,77 @@ class RemoteDataSourceImplTest {
 
     @Test
     fun `get current weather returns timeout result`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } throws SocketTimeoutException()
+        coEvery {
+            api.getCurrentWeather(
+                LATITUDE, LONGITUDE
+            )
+        } throws SocketTimeoutException()
 
         val expected = Result.Error(DataError.Remote.REQUEST_TIMEOUT)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
     @Test
     fun `get current weather returns no internet result`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } throws UnresolvedAddressException()
+        coEvery {
+            api.getCurrentWeather(
+                LATITUDE, LONGITUDE
+            )
+        } throws UnresolvedAddressException()
 
         val expected = Result.Error(DataError.Remote.NO_INTERNET)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
+
     @Test
     fun `get current weather returns unknown result`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } throws Exception()
+        coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } throws Exception()
 
         val expected = Result.Error(DataError.Remote.UNKNOWN)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
     @Test
     fun `get current weather returns timeout on error response`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } returns
+        coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } returns
                 Response.error<CurrentWeatherDto>(408, ResponseBody.EMPTY)
 
         val expected = Result.Error(DataError.Remote.REQUEST_TIMEOUT)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
     @Test
     fun `get current weather returns too many requests on 429 error response`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } returns
+        coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } returns
                 Response.error<CurrentWeatherDto>(429, ResponseBody.EMPTY)
 
         val expected = Result.Error(DataError.Remote.TOO_MANY_REQUESTS)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
     @Test
     fun `get current weather returns server on 500 error response`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
-
-        coEvery { api.getCurrentWeather(latitude, longitude) } returns
+        coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } returns
                 Response.error<CurrentWeatherDto>(500, ResponseBody.EMPTY)
 
         val expected = Result.Error(DataError.Remote.SERVER)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
+        val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `get current weather returns unknown error on error responses under 408 over 599`() = runTest {
-        val latitude = 11.0
-        val longitude = 12.0
+    fun `get current weather returns unknown error on error responses under 408 over 599`() =
+        runTest {
+            coEvery { api.getCurrentWeather(LATITUDE, LONGITUDE) } returns
+                    Response.error<CurrentWeatherDto>(600, ResponseBody.EMPTY)
 
-        coEvery { api.getCurrentWeather(latitude, longitude) } returns
-                Response.error<CurrentWeatherDto>(600, ResponseBody.EMPTY)
-
-        val expected = Result.Error(DataError.Remote.UNKNOWN)
-        val actual = dataSource.getCurrentWeather(latitude, longitude)
-        assertEquals(expected, actual)
-    }
+            val expected = Result.Error(DataError.Remote.UNKNOWN)
+            val actual = dataSource.getCurrentWeather(LATITUDE, LONGITUDE)
+            assertEquals(expected, actual)
+        }
 }
