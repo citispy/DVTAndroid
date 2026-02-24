@@ -15,21 +15,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,14 +55,17 @@ import com.example.dvtandroidassessment.core.domain.model.Temperature
 import com.example.dvtandroidassessment.core.domain.model.Weather
 import com.example.dvtandroidassessment.core.domain.model.WeatherType
 import com.example.dvtandroidassessment.core.presentation.components.PrimaryButton
+import com.example.dvtandroidassessment.core.presentation.components.PrimaryIconButton
 import com.example.dvtandroidassessment.core.presentation.components.PulsatingIcon
 import com.example.dvtandroidassessment.core.presentation.components.RotatingIcon
 import com.example.dvtandroidassessment.ui.theme.PreviewTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun ForecastScreen(
     modifier: Modifier = Modifier,
-    viewModel: ForecastViewModel = hiltViewModel()
+    viewModel: ForecastViewModel = hiltViewModel(),
+    onAddLocationClicked: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle(ForecastUiState())
 
@@ -93,7 +103,11 @@ fun ForecastScreen(
                     modifier = modifier,
                     state = state,
                     onEvent = {
-                        viewModel.onEvent(it)
+                        when (it) {
+                            ForecastEvent.AddLocationClicked -> onAddLocationClicked()
+
+                            else -> Unit
+                        }
                     }
                 )
             }
@@ -101,9 +115,75 @@ fun ForecastScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 private fun ForecastScreen(
+    modifier: Modifier = Modifier,
+    state: ForecastUiState,
+    onEvent: (ForecastEvent) -> Unit
+) {
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.secondary,
+            ) {
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = stringResource(R.string.locations),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                NavigationDrawerItem(
+                    label = { Text(text = stringResource(R.string.current_location)) },
+                    selected = true,
+                    onClick = {
+                    }
+                )
+                NavigationDrawerItem(
+                    label = { Text(text = "Cape Town") },
+                    selected = false,
+                    onClick = {
+                    }
+                )
+                Spacer(
+                    modifier = Modifier.weight(1f)
+                )
+                PrimaryButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    text = "Add Location",
+                    onClick = {
+
+                    }
+                )
+            }
+        }
+    ) {
+        ForecastScreenContent(
+            modifier = modifier,
+            state = state,
+            onEvent = {
+                when (it) {
+                    ForecastEvent.NavigationIconClicked -> {
+                        scope.launch {
+                            drawerState.open()
+                        }
+                    }
+
+                    else -> Unit
+                }
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ForecastScreenContent(
     modifier: Modifier = Modifier,
     state: ForecastUiState,
     onEvent: (ForecastEvent) -> Unit
@@ -113,6 +193,14 @@ private fun ForecastScreen(
         topBar = {
             TopAppBar(
                 title = {},
+                navigationIcon = {
+                    PrimaryIconButton(
+                        onClick = {
+                            onEvent(ForecastEvent.NavigationIconClicked)
+                        },
+                        painter = painterResource(R.drawable.ic_menu)
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent
                 )
@@ -419,7 +507,7 @@ fun ForecastScreenSunnyPreview() {
         ForecastScreen(
             modifier = Modifier.fillMaxSize(),
             state = state,
-            onEvent = {}
+            onEvent = { },
         )
     }
 }
@@ -442,7 +530,7 @@ fun ForecastScreenCloudyPreview() {
         ForecastScreen(
             modifier = Modifier.fillMaxSize(),
             state = state,
-            onEvent = {}
+            onEvent = { },
         )
     }
 }
@@ -465,7 +553,7 @@ fun ForecastScreenRainyPreview() {
         ForecastScreen(
             modifier = Modifier.fillMaxSize(),
             state = state,
-            onEvent = {}
+            onEvent = { },
         )
     }
 }
@@ -476,7 +564,7 @@ private fun ErrorScreenPreview() {
     PreviewTheme {
         ErrorScreen(
             Modifier.fillMaxSize(),
-            onEvent = {  }
+            onEvent = { }
         )
     }
 }

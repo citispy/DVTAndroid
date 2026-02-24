@@ -37,6 +37,8 @@ class ForecastViewModel @Inject constructor(
                     getForecastForLocation()
                 }
             }
+
+            else -> Unit
         }
     }
 

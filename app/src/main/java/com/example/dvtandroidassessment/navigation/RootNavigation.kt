@@ -44,7 +44,10 @@ fun RootNavigation(
                     NavEntry(key) {
                         ForecastScreen(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxSize(),
+                            onAddLocationClicked = {
+
+                            }
                         )
                     }
                 }
