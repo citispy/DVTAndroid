@@ -52,25 +52,28 @@ class PlaceRepositoryImpl @Inject constructor(
             awaitCancellation()
         }
 
-    override suspend fun getPlaceDetails(place: AppPlace): Flow<AppPlace> {
-        return flow {
-            val placeDeferred: CompletableDeferred<AppPlace> = CompletableDeferred()
+    override suspend fun getPlaceDetails(place: AppPlace): AppPlace {
+        val placeDeferred: CompletableDeferred<AppPlace> = CompletableDeferred()
 
-            placesClient.fetchPlace(
-                FetchPlaceRequest.newInstance(place.id, emptyList<Place.Field>())
-            ).addOnSuccessListener {
-                val location = it.place.location
-                if (location != null) {
-                    placeDeferred.complete(
-                        place.copy(
-                            latitude = location.latitude,
-                            longitude = location.longitude
-                        )
+        placesClient.fetchPlace(
+            FetchPlaceRequest.newInstance(
+                place.id,
+                listOf(Place.Field.ID, Place.Field.LOCATION)
+            )
+        ).addOnSuccessListener {
+            val location = it.place.location
+            if (location != null) {
+                placeDeferred.complete(
+                    place.copy(
+                        latitude = location.latitude,
+                        longitude = location.longitude
                     )
-                }
+                )
             }
-            emit(placeDeferred.await())
+        }.addOnFailureListener {
+            placeDeferred.completeExceptionally(it)
         }
+        return placeDeferred.await()
     }
 
     override suspend fun savePlace(place: AppPlace): EmptyResult<DataError.Local> {

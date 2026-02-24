@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface PlaceRepository {
     suspend fun getPlaces(query: String): Flow<List<AppPlace>>
-    suspend fun getPlaceDetails(place: AppPlace): Flow<AppPlace>
+    suspend fun getPlaceDetails(place: AppPlace): AppPlace
 
     suspend fun savePlace(place: AppPlace): EmptyResult<DataError.Local>
 

@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -129,56 +131,11 @@ private fun ForecastScreen(
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = MaterialTheme.colorScheme.secondary,
-            ) {
-                Spacer(Modifier.padding(32.dp))
-                NavigationDrawerItem(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    label = { Text(text = stringResource(R.string.current_location)) },
-                    selected = state.selectedPlace == null,
-                    onClick = {
-                        onEvent(ForecastEvent.CurrentLocationClicked)
-                    }
-                )
-                state.savedPlaces.forEach {
-                    NavigationDrawerItem(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        label = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    modifier = Modifier.weight(1f),
-                                    text = it.fullText
-                                )
-                                PrimaryIconButton(
-                                    onClick = {
-                                        onEvent(ForecastEvent.DeletePlace(it))
-                                    },
-                                    painter = painterResource(R.drawable.ic_delete)
-                                )
-                            }
-                        },
-                        selected = state.selectedPlace == it,
-                        onClick = {
-                            onEvent(ForecastEvent.PlaceClicked(it))
-                        }
-                    )
-                }
-                Spacer(
-                    modifier = Modifier.weight(1f)
-                )
-                PrimaryButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    text = stringResource(R.string.add_location),
-                    onClick = {
-                        onEvent(ForecastEvent.AddLocationClicked)
-                    }
-                )
-            }
+            NavigationDrawerContent(
+                selectedPlace = state.selectedPlace,
+                savedPlaces = state.savedPlaces,
+                onEvent = onEvent
+            )
         }
     ) {
         ForecastScreenContent(
@@ -199,6 +156,66 @@ private fun ForecastScreen(
     }
 }
 
+@Composable
+private fun NavigationDrawerContent(
+    modifier: Modifier = Modifier,
+    selectedPlace: AppPlace?,
+    savedPlaces: List<AppPlace>,
+    onEvent: (ForecastEvent) -> Unit
+) {
+    ModalDrawerSheet(
+        modifier = modifier,
+        drawerContainerColor = MaterialTheme.colorScheme.secondary,
+    ) {
+        Spacer(Modifier.padding(32.dp))
+        NavigationDrawerItem(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            label = { Text(text = stringResource(R.string.current_location)) },
+            selected = selectedPlace == null,
+            onClick = {
+                onEvent(ForecastEvent.CurrentLocationClicked)
+            }
+        )
+        savedPlaces.forEach {
+            NavigationDrawerItem(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                label = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = it.fullText
+                        )
+                        PrimaryIconButton(
+                            onClick = {
+                                onEvent(ForecastEvent.DeletePlace(it))
+                            },
+                            painter = painterResource(R.drawable.ic_delete)
+                        )
+                    }
+                },
+                selected = selectedPlace == it,
+                onClick = {
+                    onEvent(ForecastEvent.PlaceClicked(it))
+                }
+            )
+        }
+        Spacer(
+            modifier = Modifier.weight(1f)
+        )
+        PrimaryButton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            text = stringResource(R.string.add_location),
+            onClick = {
+                onEvent(ForecastEvent.AddLocationClicked)
+            }
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForecastScreenContent(
@@ -210,7 +227,14 @@ fun ForecastScreenContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = {},
+                title = {
+                    val text =
+                        state.selectedPlace?.fullText ?: stringResource(R.string.current_location)
+                    Text(
+                        text = text,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 navigationIcon = {
                     PrimaryIconButton(
                         onClick = {
@@ -243,12 +267,10 @@ fun ForecastScreenContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Could use a LazyColumn here but it's a small list so no real benefit
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
             ) {
-                state.weeklyForecast.forEach {
+                items(items = state.weeklyForecast) {
                     WeeklyForecastItem(
                         day = it.day,
                         weatherType = it.weather.type,

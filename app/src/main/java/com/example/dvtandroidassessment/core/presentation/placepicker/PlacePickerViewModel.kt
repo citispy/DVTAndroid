@@ -61,7 +61,10 @@ class PlacePickerViewModel @Inject constructor(
 
     fun onSave(place: AppPlace) {
         viewModelScope.launch {
-            repository.savePlace(place)
+            repository.apply {
+                val placeDetails = getPlaceDetails(place)
+                savePlace(placeDetails)
+            }
             _state.updateState(isPlaceSaved = true)
         }
     }
