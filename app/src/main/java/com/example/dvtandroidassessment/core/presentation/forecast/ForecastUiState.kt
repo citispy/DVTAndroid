@@ -13,6 +13,7 @@ data class ForecastUiState(
     val currentWeather: CurrentWeather = CurrentWeather(),
     val weeklyForecast: List<WeeklyForecastItem> = emptyList(),
     val savedPlaces: List<AppPlace> = emptyList(),
+    val selectedPlace: AppPlace? = null,
     val isError: Boolean = false
 )
 
@@ -21,6 +22,7 @@ fun MutableStateFlow<ForecastUiState>.updateState(
     currentWeather: CurrentWeather = value.currentWeather,
     weeklyForecast: List<WeeklyForecastItem> = value.weeklyForecast,
     savedPlaces: List<AppPlace> = value.savedPlaces,
+    selectedPlace: AppPlace? = value.selectedPlace,
     isError: Boolean = value.isError
 ) {
     update {
@@ -29,6 +31,7 @@ fun MutableStateFlow<ForecastUiState>.updateState(
             currentWeather = currentWeather,
             weeklyForecast = weeklyForecast,
             savedPlaces = savedPlaces,
+            selectedPlace = selectedPlace,
             isError = isError
         )
     }

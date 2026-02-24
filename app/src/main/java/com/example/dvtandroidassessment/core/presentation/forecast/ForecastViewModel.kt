@@ -2,6 +2,7 @@ package com.example.dvtandroidassessment.core.presentation.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.dvtandroidassessment.core.domain.model.AppPlace
 import com.example.dvtandroidassessment.core.domain.onError
 import com.example.dvtandroidassessment.core.domain.onSuccess
 import com.example.dvtandroidassessment.core.domain.repository.PlaceRepository
@@ -40,8 +41,20 @@ class ForecastViewModel @Inject constructor(
         when (event) {
             ForecastEvent.RetryClicked -> getForecastForLocation()
             is ForecastEvent.DeletePlace -> deletePlace(event)
-            is ForecastEvent.PlaceClicked -> TODO()
+            is ForecastEvent.PlaceClicked -> onPlaceClicked(event)
+            is ForecastEvent.CurrentLocationClicked -> {
+                _state.updateState(selectedPlace = null)
+                getForecastForLocation()
+            }
+
             else -> Unit
+        }
+    }
+
+    private fun onPlaceClicked(event: ForecastEvent.PlaceClicked) {
+        with(event) {
+            _state.updateState(selectedPlace = place)
+            getForecastForLocation(place)
         }
     }
 
@@ -51,12 +64,19 @@ class ForecastViewModel @Inject constructor(
         }
     }
 
-    private fun getForecastForLocation() {
+    /**
+     * Gets the forecast for the current location or the selected place.
+     *
+     * @param place The place to fetch the forecast for. If null, the current location is used.
+     */
+    private fun getForecastForLocation(
+        place: AppPlace? = null
+    ) {
         getForecastForLocationJob?.cancel()
         getForecastForLocationJob = viewModelScope.launch {
             _state.updateState(isLoading = true)
 
-            getForecastForLocationUseCase().apply {
+            getForecastForLocationUseCase(place).apply {
                 currentWeather
                     .onSuccess {
                         _state.updateState(

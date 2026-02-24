@@ -9,4 +9,5 @@ sealed class ForecastEvent {
 
     data class DeletePlace(val place: AppPlace): ForecastEvent()
     data class PlaceClicked(val place: AppPlace) : ForecastEvent()
+    data object CurrentLocationClicked : ForecastEvent()
 }

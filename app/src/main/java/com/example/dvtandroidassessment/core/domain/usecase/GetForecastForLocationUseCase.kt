@@ -2,6 +2,8 @@ package com.example.dvtandroidassessment.core.domain.usecase
 
 import com.example.dvtandroidassessment.core.domain.DataError
 import com.example.dvtandroidassessment.core.domain.Result
+import com.example.dvtandroidassessment.core.domain.model.AppLocation
+import com.example.dvtandroidassessment.core.domain.model.AppPlace
 import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.WeeklyForecastItem
 import com.example.dvtandroidassessment.core.domain.repository.WeatherRepository
@@ -14,8 +16,11 @@ class GetForecastForLocationUseCase @Inject constructor(
     private val repository: WeatherRepository,
     private val locationService: LocationService
 ) {
-    suspend operator fun invoke(): GetForecastForLocationUseCaseResult = coroutineScope {
-        val location = locationService.fetchCurrentLocation()
+    suspend operator fun invoke(place: AppPlace? = null): GetForecastForLocationUseCaseResult = coroutineScope {
+        val location = place?.run {
+            AppLocation(latitude ?: 0.0, longitude ?: 0.0)
+        } ?: locationService.fetchCurrentLocation()
+
         val lat = location?.latitude ?: 0.0
         val long = location?.longitude ?: 0.0
 

@@ -136,8 +136,9 @@ private fun ForecastScreen(
                 NavigationDrawerItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     label = { Text(text = stringResource(R.string.current_location)) },
-                    selected = true,
+                    selected = state.selectedPlace == null,
                     onClick = {
+                        onEvent(ForecastEvent.CurrentLocationClicked)
                     }
                 )
                 state.savedPlaces.forEach {
@@ -159,7 +160,7 @@ private fun ForecastScreen(
                                 )
                             }
                         },
-                        selected = false,
+                        selected = state.selectedPlace == it,
                         onClick = {
                             onEvent(ForecastEvent.PlaceClicked(it))
                         }
