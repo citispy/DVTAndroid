@@ -1,6 +1,6 @@
 package com.example.dvtandroidassessment.core.domain.model
 
-import com.example.dvtandroidassessment.core.data.local.CurrentWeatherEntity
+import com.example.dvtandroidassessment.core.data.local.weather.CurrentWeatherEntity
 
 data class CurrentWeather(
     val temperature: Temperature = Temperature(),

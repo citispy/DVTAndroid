@@ -60,6 +60,8 @@ class PlacePickerViewModel @Inject constructor(
     }
 
     fun onSave(place: AppPlace) {
-
+        viewModelScope.launch {
+            repository.savePlace(place)
+        }
     }
 }

@@ -1,9 +1,9 @@
 package com.example.dvtandroidassessment.core.data.repository
 
 import com.example.dvtandroidassessment.core.data.RemoteDataSource
-import com.example.dvtandroidassessment.core.data.local.WeatherDao
-import com.example.dvtandroidassessment.core.data.local.WeeklyForecastEntity
-import com.example.dvtandroidassessment.core.data.local.toModel
+import com.example.dvtandroidassessment.core.data.local.weather.WeatherDao
+import com.example.dvtandroidassessment.core.data.local.weather.WeeklyForecastEntity
+import com.example.dvtandroidassessment.core.data.local.weather.toModel
 import com.example.dvtandroidassessment.core.data.remote.dto.toForecastList
 import com.example.dvtandroidassessment.core.data.remote.dto.toModel
 import com.example.dvtandroidassessment.core.domain.DataError

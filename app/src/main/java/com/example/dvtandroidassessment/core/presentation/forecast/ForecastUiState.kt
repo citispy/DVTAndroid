@@ -1,6 +1,7 @@
 package com.example.dvtandroidassessment.core.presentation.forecast
 
 import androidx.compose.runtime.Stable
+import com.example.dvtandroidassessment.core.domain.model.AppPlace
 import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.WeeklyForecastItem
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ data class ForecastUiState(
     val isLoading: Boolean = true,
     val currentWeather: CurrentWeather = CurrentWeather(),
     val weeklyForecast: List<WeeklyForecastItem> = emptyList(),
+    val savedPlaces: List<AppPlace> = emptyList(),
     val isError: Boolean = false
 )
 
@@ -18,6 +20,7 @@ fun MutableStateFlow<ForecastUiState>.updateState(
     isLoading: Boolean = value.isLoading,
     currentWeather: CurrentWeather = value.currentWeather,
     weeklyForecast: List<WeeklyForecastItem> = value.weeklyForecast,
+    savedPlaces: List<AppPlace> = value.savedPlaces,
     isError: Boolean = value.isError
 ) {
     update {
@@ -25,6 +28,7 @@ fun MutableStateFlow<ForecastUiState>.updateState(
             isLoading = isLoading,
             currentWeather = currentWeather,
             weeklyForecast = weeklyForecast,
+            savedPlaces = savedPlaces,
             isError = isError
         )
     }

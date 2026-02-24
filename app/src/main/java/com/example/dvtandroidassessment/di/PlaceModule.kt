@@ -1,6 +1,7 @@
 package com.example.dvtandroidassessment.di
 
 import android.content.Context
+import com.example.dvtandroidassessment.core.data.local.places.PlacesDao
 import com.example.dvtandroidassessment.core.data.repository.PlaceRepositoryImpl
 import com.example.dvtandroidassessment.core.domain.repository.PlaceRepository
 import com.google.android.libraries.places.api.Places
@@ -29,11 +30,13 @@ object PlaceModule {
     @Provides
     fun providePlaceRepository(
         placesClient: PlacesClient,
-        sessionToken: AutocompleteSessionToken
+        sessionToken: AutocompleteSessionToken,
+        placeDao: PlacesDao
     ): PlaceRepository {
         return PlaceRepositoryImpl(
             placesClient = placesClient,
-            sessionToken = sessionToken
+            sessionToken = sessionToken,
+            placesDao = placeDao
         )
     }
 }

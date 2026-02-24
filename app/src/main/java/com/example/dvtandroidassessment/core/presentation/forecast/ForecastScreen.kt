@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dvtandroidassessment.R
+import com.example.dvtandroidassessment.core.domain.model.AppPlace
 import com.example.dvtandroidassessment.core.domain.model.CurrentWeather
 import com.example.dvtandroidassessment.core.domain.model.Temperature
 import com.example.dvtandroidassessment.core.domain.model.Weather
@@ -106,7 +107,7 @@ fun ForecastScreen(
                         when (it) {
                             ForecastEvent.AddLocationClicked -> onAddLocationClicked()
 
-                            else -> Unit
+                            else -> viewModel.onEvent(it)
                         }
                     }
                 )
@@ -131,23 +132,39 @@ private fun ForecastScreen(
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.secondary,
             ) {
-                Text(
-                    modifier = Modifier.padding(16.dp),
-                    text = stringResource(R.string.locations),
-                    style = MaterialTheme.typography.titleLarge
-                )
+                Spacer(Modifier.padding(32.dp))
                 NavigationDrawerItem(
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     label = { Text(text = stringResource(R.string.current_location)) },
                     selected = true,
                     onClick = {
                     }
                 )
-                NavigationDrawerItem(
-                    label = { Text(text = "Cape Town") },
-                    selected = false,
-                    onClick = {
-                    }
-                )
+                state.savedPlaces.forEach {
+                    NavigationDrawerItem(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        label = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    modifier = Modifier.weight(1f),
+                                    text = it.fullText
+                                )
+                                PrimaryIconButton(
+                                    onClick = {
+                                        onEvent(ForecastEvent.DeletePlace(it))
+                                    },
+                                    painter = painterResource(R.drawable.ic_delete)
+                                )
+                            }
+                        },
+                        selected = false,
+                        onClick = {
+                            onEvent(ForecastEvent.PlaceClicked(it))
+                        }
+                    )
+                }
                 Spacer(
                     modifier = Modifier.weight(1f)
                 )
@@ -501,6 +518,16 @@ fun ForecastScreenSunnyPreview() {
                     min = "10"
                 ),
                 weather = Weather(type = WeatherType.CLEAR)
+            ),
+            savedPlaces = listOf(
+                AppPlace(
+                    id = "1",
+                    fullText = "Cape Town, South Africa"
+                ),
+                AppPlace(
+                    id = "2",
+                    fullText = "Pretoria, South Africa"
+                )
             )
         )
 
