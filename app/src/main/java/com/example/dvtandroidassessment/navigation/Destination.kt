@@ -9,4 +9,7 @@ sealed interface Destination: NavKey {
     data object LocationPermissions: Destination
     @Serializable
     data object Home: Destination
+
+    @Serializable
+    data object PlacePicker: Destination
 }

@@ -2,7 +2,8 @@ package com.example.dvtandroidassessment.di
 
 import android.content.Context
 import androidx.room.Room
-import com.example.dvtandroidassessment.core.data.local.WeatherDatabase
+import com.example.dvtandroidassessment.core.data.local.places.PlaceDatabase
+import com.example.dvtandroidassessment.core.data.local.weather.WeatherDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,7 +14,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
     @Provides
-    fun provideDatabase(
+    fun provideWeatherDatabase(
         @ApplicationContext context: Context
     ): WeatherDatabase {
         return Room.databaseBuilder(
@@ -25,4 +26,19 @@ object DatabaseModule {
 
     @Provides
     fun provideWeatherDao(database: WeatherDatabase) = database.weatherDao()
+
+    @Provides
+    fun providePlacesDatabase(
+        @ApplicationContext context: Context
+    ): PlaceDatabase {
+        return Room.databaseBuilder(
+            context,
+            PlaceDatabase::class.java,
+            PlaceDatabase.DB_NAME
+        ).build()
+    }
+
+    @Provides
+    fun providePlacesDao(database: PlaceDatabase) = database.placesDao()
+
 }

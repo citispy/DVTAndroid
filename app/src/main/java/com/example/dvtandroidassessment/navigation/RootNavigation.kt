@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.dvtandroidassessment.core.presentation.forecast.ForecastScreen
 import com.example.dvtandroidassessment.core.presentation.locationpermission.LocationPermissionScreen
+import com.example.dvtandroidassessment.core.presentation.placepicker.PlacePickerScreen
 
 @Composable
 fun RootNavigation(
@@ -44,7 +45,22 @@ fun RootNavigation(
                     NavEntry(key) {
                         ForecastScreen(
                             modifier = Modifier
+                                .fillMaxSize(),
+                            onAddLocationClicked = {
+                                backStack.add(Destination.PlacePicker)
+                            }
+                        )
+                    }
+                }
+                is Destination.PlacePicker -> {
+                    NavEntry(key) {
+                        PlacePickerScreen(
+                            modifier = Modifier
                                 .fillMaxSize()
+                                .safeContentPadding(),
+                            onPlaceSaved = {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
                         )
                     }
                 }

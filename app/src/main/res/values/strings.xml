@@ -16,4 +16,9 @@
     <string name="getting_forecast_for_location">Getting forecast for location</string>
     <string name="error_retrieving_forecast">Error retrieving forecast</string>
     <string name="retry">Retry</string>
+    <string name="locations">Locations</string>
+    <string name="current_location">Current Location</string>
+    <string name="add_location">Add Location</string>
+    <string name="search">Search</string>
+    <string name="save">Save</string>
 </resources>

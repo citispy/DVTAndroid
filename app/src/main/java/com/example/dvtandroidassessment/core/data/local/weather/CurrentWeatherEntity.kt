@@ -1,4 +1,4 @@
-package com.example.dvtandroidassessment.core.data.local
+package com.example.dvtandroidassessment.core.data.local.weather
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

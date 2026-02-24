@@ -3,7 +3,7 @@ package com.example.dvtandroidassessment.core.domain.usecase
 import com.example.dvtandroidassessment.core.data.remote.dto.toForecastList
 import com.example.dvtandroidassessment.core.data.remote.dto.toModel
 import com.example.dvtandroidassessment.core.domain.Result
-import com.example.dvtandroidassessment.core.domain.model.UserLocation
+import com.example.dvtandroidassessment.core.domain.model.AppLocation
 import com.example.dvtandroidassessment.core.domain.repository.WeatherRepository
 import com.example.dvtandroidassessment.currentWeather
 import com.example.dvtandroidassessment.location.LocationService
@@ -30,8 +30,8 @@ class GetForecastForLocationUseCaseTest {
 
     @Test
     fun `get forecast for location`() = runTest {
-        val userLocation = UserLocation(12.0, -18.3)
-        coEvery { locationService.fetchCurrentLocation() } returns userLocation
+        val appLocation = AppLocation(12.0, -18.3)
+        coEvery { locationService.fetchCurrentLocation() } returns appLocation
         val currentWeatherResult = Result.Success(currentWeather.toModel())
         coEvery { repository.getCurrentWeather(any(), any()) } returns
                 currentWeatherResult
