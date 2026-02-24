@@ -7,6 +7,7 @@ plugins {
 }
 
 val openWeatherApiKey = (project.properties["openWeatherApiKey"] ?: project.findProperty("openWeatherApiKey")) as? String ?: ""
+val googlePlacesApiKey = (project.properties["googlePlacesApiKey"] ?: project.findProperty("googlePlacesApiKey")) as? String ?: ""
 
 android {
     namespace = "com.example.dvtandroidassessment"
@@ -24,6 +25,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"https://api.openweathermap.org/data/2.5/\"")
         buildConfigField("String", "API_KEY", "\"$openWeatherApiKey\"")
+        buildConfigField("String", "PLACES_API_KEY", "\"$googlePlacesApiKey\"")
     }
 
     buildTypes {
@@ -69,6 +71,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.places)
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.android.compiler)
     testImplementation(libs.junit)

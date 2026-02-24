@@ -155,9 +155,9 @@ private fun ForecastScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    text = "Add Location",
+                    text = stringResource(R.string.add_location),
                     onClick = {
-
+                        onEvent(ForecastEvent.AddLocationClicked)
                     }
                 )
             }
