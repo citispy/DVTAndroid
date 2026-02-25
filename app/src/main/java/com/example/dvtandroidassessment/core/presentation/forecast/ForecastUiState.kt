@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 
 @Stable
 data class ForecastUiState(
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val currentWeather: CurrentWeather = CurrentWeather(),
     val weeklyForecast: List<WeeklyForecastItem> = emptyList(),
     val savedPlaces: List<AppPlace> = emptyList(),
