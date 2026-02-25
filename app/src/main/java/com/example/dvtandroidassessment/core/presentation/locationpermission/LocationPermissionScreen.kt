@@ -77,7 +77,10 @@ fun LocationPermissionScreen(
             isPermanentlyDenied = false
         } else {
             showRationale = false
-            isPermanentlyDenied = true
+            // This block runs after granting permissions, causing the permanently denied message to display for a second
+            if(!hasLocationPermission) {
+                isPermanentlyDenied = true
+            }
         }
     }
 
